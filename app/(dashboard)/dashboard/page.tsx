@@ -1,3 +1,5 @@
+"use client";
+
 import { 
   Activity, 
   Clock, 
@@ -7,8 +9,11 @@ import {
   Server,
   Zap,
   Star,
-  Ticket
+  Ticket,
+  MessageSquare
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import MOCK_HISTORY from "@/lib/data/mock-history.json";
 
 import { TicketVolumeChart } from "@/components/dashboard/TicketVolumeChart";
 import { SLAPerformanceChart } from "@/components/dashboard/SLAPerformanceChart";
@@ -23,6 +28,27 @@ import { AIAnalytics } from "@/components/dashboard/AIAnalytics";
 import { TicketPriorityDistribution } from "@/components/dashboard/TicketPriorityDistribution";
 
 export default function OverviewPage() {
+  const [totalChats, setTotalChats] = useState(0);
+  const [totalFlagged, setTotalFlagged] = useState(0);
+
+  useEffect(() => {
+    let allChats = [...MOCK_HISTORY];
+    const storedHistory = localStorage.getItem("ai_training_history");
+    if (storedHistory) {
+      try {
+        const parsedStored = JSON.parse(storedHistory);
+        const storedMap = new Map(parsedStored.map((c: any) => [c.id, c]));
+        allChats = allChats.map(c => storedMap.has(c.id) ? storedMap.get(c.id) : c);
+        const mockMap = new Map(MOCK_HISTORY.map(c => [c.id, c]));
+        parsedStored.forEach((c: any) => {
+          if (!mockMap.has(c.id)) allChats.push(c);
+        });
+      } catch (e) {}
+    }
+    setTotalChats(allChats.length);
+    const flagged = allChats.filter(chat => chat.messages?.some((m: any) => m.flagged)).length;
+    setTotalFlagged(flagged);
+  }, []);
   return (
     <div className="flex-1 h-full overflow-y-auto bg-white dark:bg-zinc-950 p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -56,11 +82,11 @@ export default function OverviewPage() {
           <div className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-medium text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-400" /> Avg Response SLA
+                <MessageSquare className="w-4 h-4 text-amber-400" /> Total AI Chats
               </h3>
             </div>
-            <p className="text-3xl font-semibold text-zinc-950 dark:text-white">1m 45s</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-500 dark:dark:text-zinc-500 dark:dark:dark:text-zinc-500 mt-2">Target: under 3m</p>
+            <p className="text-3xl font-semibold text-zinc-950 dark:text-white">{totalChats || 0}</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-500 dark:dark:text-zinc-500 dark:dark:dark:text-zinc-500 mt-2">All time total</p>
           </div>
 
           <div className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6">
@@ -99,9 +125,9 @@ export default function OverviewPage() {
           
           <div className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6">
             <h3 className="text-sm font-medium text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 flex items-center gap-2 mb-4">
-              <Activity className="w-4 h-4 text-rose-400" /> First Response Time
+              <AlertTriangle className="w-4 h-4 text-rose-400" /> Total Flagged Chats
             </h3>
-            <p className="text-3xl font-semibold text-zinc-950 dark:text-white">45s</p>
+            <p className="text-3xl font-semibold text-zinc-950 dark:text-white">{totalFlagged || 0}</p>
           </div>
 
           <div className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6">

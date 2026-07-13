@@ -1,9 +1,35 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { User, Shield, Search, BookOpen, Clock, CheckCircle2, FileText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { User, Shield, Search, BookOpen, Clock, CheckCircle2, FileText, Copy, Share2, X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
+
+type Article = {
+  title: string;
+  content: string;
+  readTime?: string;
+  category?: string;
+};
+
+const ARTICLES_DATA: Article[] = [
+    {
+        "title": "Printing Documents from Odoo on Windows",
+        "content": "<h3 data-heading-link-id=\"1526835846969\" data-oe-version=\"2.0\" data-last-history-steps=\"3073259842155978\"><br></h3><h3 data-heading-link-id=\"1462022242205\">Overview</h3><p>This article guides users on printing invoices, reports, and documents from Odoo on Windows.</p><h3 data-heading-link-id=\"912143137922\">Step-by-Step Printing Guide</h3><ol>\n<li><p>Open document in Odoo</p></li>\n<li><p>Click <strong>Print</strong></p></li>\n<li><p>Select printer</p></li>\n<li><p>Click <strong>Print</strong></p></li></ol><h3 data-heading-link-id=\"332865730102\">Common Printing Issues</h3><table class=\"table table-bordered o_table\"><tbody><tr><th>Issue</th><th>Fix</th></tr><tr><td>Printer not detected</td><td>Reconnect printer</td></tr><tr><td>Blank print</td><td>Update printer driver</td></tr></tbody></table>"
+    },
+    {
+        "title": "Managing Notifications & Messages Workflow in Odoo on Windows",
+        "content": "<h3 data-heading-link-id=\"20762624433\" data-oe-version=\"2.0\" data-last-history-steps=\"1964624146457951\">Overview</h3><p>Learn how to manage Odoo notifications without disrupting workflow.</p><h3 data-heading-link-id=\"405008478783\">Steps</h3><ol>\n<li><p>Enable browser notifications</p></li>\n<li><p>Configure Odoo Discuss settings</p></li>\n<li><p>Avoid notification overload</p></li></ol>"
+    },
+    {
+        "title": "Handling File-Based Workflows in Odoo on Windows",
+        "content": "<h3 data-heading-link-id=\"1244619088725\" data-oe-version=\"2.0\" data-last-history-steps=\"3043285760160511\">Overview</h3><p>Many Odoo workflows involve uploading, downloading, and managing files.</p><h3 data-heading-link-id=\"1447256365121\">Common File Workflows</h3><ul>\n<li><p>Uploading invoices</p></li>\n<li><p>Downloading reports</p></li>\n<li><p>Attaching documents to records</p></li>\n</ul><h3 data-heading-link-id=\"414447212270\">Step-by-Step Upload Flow</h3><ol>\n<li><p>Click <strong>Attach</strong></p></li>\n<li><p>Select file from Windows folder</p></li>\n<li><p>Upload and save record</p></li></ol>"
+    },
+    {
+        "title": "Fixing Odoo Workflow Interruptions Due to Windows Updates",
+        "content": "<h3 data-heading-link-id=\"640054477234\" data-oe-version=\"2.0\" data-last-history-steps=\"1015535089877790\">Overview</h3><p>Windows updates may interrupt ongoing Odoo work.</p><h3 data-heading-link-id=\"817619664027\">Prevention Steps</h3><ol>\n<li><p>Save work frequently</p></li>\n<li><p>Pause updates during working hours</p></li>\n<li><p>Restart system after updates</p></li></ol>"
+    }
+];
 
 type TicketType = {
   id: string;
@@ -20,14 +46,32 @@ type TicketType = {
 export function UserProfilePanel({ 
   user = "Select a Chat", 
   email = "N/A", 
-  plan = "Standard Plan" 
+  plan = "Standard Plan",
+  onStartTicketChat
 }: { 
   user?: string; 
   email?: string; 
   plan?: string;
+  onStartTicketChat?: (ticket: TicketType) => void;
 }) {
   const [userTickets, setUserTickets] = useState<TicketType[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<TicketType | null>(null);
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const [isCopied, setIsCopied] = useState(false);
+  const [isShared, setIsShared] = useState(false);
+
+  const handleCopyText = async () => {
+    if (!selectedArticle) return;
+    await navigator.clipboard.writeText(selectedArticle.content.replace(/<[^>]+>/g, ''));
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
+  };
+
+  const handleShareLink = () => {
+    if (!selectedArticle) return;
+    setIsShared(true);
+    setTimeout(() => setIsShared(false), 2000);
+  };
 
   useEffect(() => {
     try {
@@ -178,33 +222,20 @@ export function UserProfilePanel({
           </div>
 
           <div className="space-y-2 flex-1 overflow-y-auto min-h-[200px]">
-            
-            <div className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-lg p-3 group cursor-pointer hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-colors">
-              <div className="flex items-start gap-2 mb-2">
-                <FileText className="w-4 h-4 text-blue-400 mt-0.5 shrink-0" />
-                <div>
-                  <h5 className="text-sm font-medium text-zinc-100 dark:text-zinc-800 dark:dark:text-zinc-800 dark:dark:dark:text-zinc-200 group-hover:text-blue-400">Troubleshooting US East Drops</h5>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-500 dark:dark:text-zinc-500 dark:dark:dark:text-zinc-500 mt-1">Guide on configuring WireGuard for unstable connections.</p>
+            {ARTICLES_DATA.map((article, idx) => (
+              <div 
+                key={idx}
+                onClick={() => setSelectedArticle(article)}
+                className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-lg p-3 group cursor-pointer hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-colors"
+              >
+                <div className="flex items-start gap-2">
+                  <FileText className="w-4 h-4 text-blue-400 mt-0.5 shrink-0" />
+                  <div>
+                    <h5 className="text-sm font-medium text-zinc-950 dark:text-zinc-200 group-hover:text-blue-500 dark:group-hover:text-blue-400 leading-snug">{article.title}</h5>
+                  </div>
                 </div>
               </div>
-              <div className="bg-white dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-800 rounded p-2 text-[11px] text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 font-mono mt-2 select-all">
-                "Please open Settings -&gt; Protocol -&gt; Select WireGuard instead of OpenVPN TCP."
-              </div>
-            </div>
-
-            <div className="bg-zinc-50/40 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-800 rounded-lg p-3 group cursor-pointer hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-colors">
-              <div className="flex items-start gap-2 mb-2">
-                <BookOpen className="w-4 h-4 text-purple-400 mt-0.5 shrink-0" />
-                <div>
-                  <h5 className="text-sm font-medium text-zinc-100 dark:text-zinc-800 dark:dark:text-zinc-800 dark:dark:dark:text-zinc-200 group-hover:text-purple-400">Streaming Unblocker Guide</h5>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-500 dark:dark:text-zinc-500 dark:dark:dark:text-zinc-500 mt-1">Steps to resolve Netflix proxy errors.</p>
-                </div>
-              </div>
-              <div className="bg-white dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-800 rounded p-2 text-[11px] text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 font-mono mt-2 select-all">
-                "Clear your browser cache and try connecting to the specialized Streaming Server #4."
-              </div>
-            </div>
-
+            ))}
           </div>
         </div>
 
@@ -270,14 +301,84 @@ export function UserProfilePanel({
             <div className="p-4 border-t border-zinc-100/50 dark:border-zinc-800/50 flex justify-end gap-2">
               <button 
                 onClick={() => setSelectedTicket(null)}
-                className="px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-sm text-zinc-200 dark:text-zinc-700 dark:dark:text-zinc-700 dark:dark:dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors font-medium"
+                className="px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors font-medium"
               >
                 Close
+              </button>
+              {onStartTicketChat && (
+                <button 
+                  onClick={() => {
+                    onStartTicketChat(selectedTicket);
+                    setSelectedTicket(null);
+                  }}
+                  className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-500 transition-colors"
+                >
+                  Start Chat
+                </button>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      {/* Article Details Modal */}
+      <AnimatePresence>
+      {selectedArticle && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/5 dark:bg-black/50 backdrop-blur-sm p-4">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.96, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 15 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-2xl dark:shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[85vh]"
+          >
+            <div className="flex justify-between items-center p-4 border-b border-zinc-100/50 dark:border-zinc-800/50 shrink-0">
+              <h3 className="text-lg font-semibold text-zinc-950 dark:text-white pr-4">{selectedArticle.title}</h3>
+              <button 
+                onClick={() => setSelectedArticle(null)}
+                className="p-1.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div 
+              className="p-6 overflow-y-auto max-w-none 
+                         [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-zinc-900 dark:[&_h3]:text-white [&_h3]:mt-6 [&_h3]:mb-3 [&_h3:first-child]:mt-0
+                         [&_p]:text-sm [&_p]:text-zinc-600 dark:[&_p]:text-zinc-300 [&_p]:mb-4 [&_p]:leading-relaxed
+                         [&_ol]:list-decimal [&_ol]:ml-5 [&_ol]:mb-5 
+                         [&_ol_li]:text-sm [&_ol_li]:text-zinc-600 dark:[&_ol_li]:text-zinc-300 [&_ol_li]:mb-2 [&_ol_li]:pl-1
+                         [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:mb-5 
+                         [&_ul_li]:text-sm [&_ul_li]:text-zinc-600 dark:[&_ul_li]:text-zinc-300 [&_ul_li]:mb-2 [&_ul_li]:pl-1
+                         [&_table]:w-full [&_table]:mb-6 [&_table]:text-sm [&_table]:text-left 
+                         [&_th]:border-b [&_th]:border-zinc-200 dark:[&_th]:border-zinc-700 [&_th]:py-3 [&_th]:font-semibold [&_th]:text-zinc-900 dark:[&_th]:text-zinc-200 
+                         [&_td]:border-b [&_td]:border-zinc-100 dark:[&_td]:border-zinc-800/50 [&_td]:py-3 [&_td]:text-zinc-600 dark:[&_td]:text-zinc-300
+                         [&_strong]:font-semibold [&_strong]:text-zinc-900 dark:[&_strong]:text-white" 
+              dangerouslySetInnerHTML={{ __html: selectedArticle.content }} 
+            />
+            <div className="p-4 border-t border-zinc-100/50 dark:border-zinc-800/50 flex justify-end gap-2 shrink-0">
+              <button 
+                onClick={() => setSelectedArticle(null)}
+                className="px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors font-medium"
+              >
+                Close
+              </button>
+              <button 
+                onClick={handleCopyText}
+                className="px-4 py-2 flex items-center gap-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors font-medium min-w-[120px] justify-center"
+              >
+                {isCopied ? <><Check className="w-4 h-4 text-emerald-500" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Text</>}
+              </button>
+              <button 
+                onClick={handleShareLink}
+                className={cn("px-4 py-2 flex items-center gap-2 rounded-lg text-sm font-medium transition-colors min-w-[120px] justify-center", isShared ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-blue-600 hover:bg-blue-500 text-white")}
+              >
+                {isShared ? <><Check className="w-4 h-4" /> Shared!</> : <><Share2 className="w-4 h-4" /> Share Link</>}
               </button>
             </div>
           </motion.div>
         </div>
       )}
+      </AnimatePresence>
 
     </aside>
   );
