@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OmniSupport AI - Enterprise Agent Support Platform
 
-## Getting Started
+OmniSupport AI is a modern, enterprise-grade VPN Support and Live Chat Dashboard built to provide a seamless agent experience. Featuring real-time ticket management, intelligent AI assistance, customer chat history, and dynamic live activity tracking.
 
-First, run the development server:
+## 🚀 Features
 
+- **Dynamic Agent Dashboard**: Monitor live system status, workload trends, and agent performance via interactive Recharts.
+- **Live Chat Integration**: Accept, decline, or resolve live customer chats in real-time. Features a mock AI assistant generating automatic context-aware responses.
+- **Intelligent Ticketing System**: Fully interactive ticket board (Kanban style). Track tickets by priority, status, and tags with dynamic queue status analytics.
+- **AI Analytics & Audit**: View comprehensive SLA performance, AI suggestion acceptance rates, and human-in-the-loop audit logs.
+- **Light & Dark Mode**: A flawless, class-based dynamic theme integration leveraging Tailwind CSS v4 to support both Light and Dark mode preferences globally across the platform.
+
+## 🛠 Tech Stack
+
+- **Framework**: [Next.js 15 (App Router)](https://nextjs.org/)
+- **UI Library**: [React 19](https://react.dev/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
+- **Charts**: [Recharts](https://recharts.org/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Themes**: `next-themes`
+
+## 🏗 Architecture & Use Cases
+
+OmniSupport AI is designed with an intuitive side-navigation layout providing quick access to:
+1. **Dashboard** (`/dashboard`): High-level system overview, workload distribution, and KPIs.
+2. **Live Chats** (`/chat`): Real-time chat interface for interacting with VPN subscribers facing connection drops or routing issues.
+3. **Live Chat History** (`/history/live-chat`): Review previous customer interactions.
+4. **AI-Agent History** (`/history/ai-agent`): Audit trail of autonomous actions taken by the AI.
+5. **Tickets** (`/tickets`): Core issue management system.
+
+**Supported Use Cases:**
+- Customer Service Representatives resolving technical VPN anomalies.
+- Technical Support Teams managing escalated routing issues.
+- Admin/Managers monitoring Agent KPIs and SLA breaches.
+
+## ⚙️ Getting Started
+
+### Prerequisites
+- Node.js (v18 or higher)
+- npm or yarn
+
+### Installation
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/balavardhanthota/OmniSupport-AI.git
+   ```
+2. Navigate into the project directory:
+   ```bash
+   cd OmniSupport-AI
+   ```
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+### Running Locally
+Run the development server:
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📄 License
+This project is proprietary and confidential.

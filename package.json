@@ -1,6 +1,12 @@
 {
-  "name": "temp-app",
-  "version": "0.1.0",
+  "name": "omnisupport-ai",
+  "version": "1.0.0",
+  "description": "Enterprise VPN Agent Support & Live Chat platform",
+  "author": "balavardhanthota",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/balavardhanthota/OmniSupport-AI.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,9 +15,27 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@hookform/resolvers": "^5.4.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "date-fns": "^4.4.0",
+    "framer-motion": "^12.42.2",
+    "lucide-react": "^1.24.0",
     "next": "16.2.10",
+    "next-themes": "^0.4.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-hook-form": "^7.81.0",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.9.2",
+    "remark-gfm": "^4.0.1",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
