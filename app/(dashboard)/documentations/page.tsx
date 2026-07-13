@@ -227,6 +227,7 @@ export default function DocumentationsPage() {
               <div className="text-center py-20">
                 <Info className="w-12 h-12 text-zinc-300 dark:text-zinc-600 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-zinc-200 dark:text-zinc-700 dark:dark:text-zinc-700 dark:dark:dark:text-zinc-300">No documents found</h3>
+                <p className="text-zinc-400 mt-2">Learn how to setup and use Garuda VPN on Windows, macOS, iOS, and Android.</p>
                 <p className="text-zinc-500 dark:text-zinc-500 dark:dark:text-zinc-500 dark:dark:dark:text-zinc-500 text-sm mt-1">Try adjusting your search query.</p>
               </div>
             )}

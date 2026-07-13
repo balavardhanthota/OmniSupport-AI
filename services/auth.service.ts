@@ -7,7 +7,8 @@ class AuthService {
       setTimeout(() => {
         if (
           (email.includes('agent') && password) || 
-          (email === 'balavardhan.thoat@gmail.com' && password === 'Balu@13644')
+          (email === 'balavardhan.thoat@gmail.com' && password === 'Balu@13644') ||
+          (email === 'demo2121@gmail.com' && password === 'Me@1234')
         ) {
           resolve({
             user: {

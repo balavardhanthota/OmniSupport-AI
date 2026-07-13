@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useTheme } from "next-themes";
-import { User, Bell, Shield, Paintbrush, Save, RefreshCw } from "lucide-react";
+import { User, Bell, Shield, Paintbrush, Save, RefreshCw, Database } from "lucide-react";
 
 const settingsSchema = z.object({
   fullName: z.string().min(2, "Name must be at least 2 characters"),
@@ -22,6 +22,15 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("profile");
   const [isSaving, setIsSaving] = useState(false);
   const { theme, setTheme } = useTheme();
+  const [trainingData, setTrainingData] = useState<unknown[]>([]);
+
+  // Load training data on mount
+  useEffect(() => {
+    const data = localStorage.getItem("training_submitted");
+    if (data) {
+      setTrainingData(JSON.parse(data));
+    }
+  }, []);
 
   const form = useForm<SettingsValues>({
     resolver: zodResolver(settingsSchema),
@@ -78,6 +87,12 @@ export default function SettingsPage() {
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${activeTab === 'security' ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-50 dark:text-zinc-900 dark:dark:text-zinc-900 dark:dark:dark:text-zinc-100' : 'text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 hover:bg-zinc-950 dark:hover:bg-zinc-50 dark:dark:hover:bg-zinc-50 dark:dark:dark:hover:bg-zinc-900 hover:text-zinc-200 dark:hover:text-zinc-700 dark:dark:hover:text-zinc-700 dark:dark:dark:hover:text-zinc-300'}`}
           >
             <Shield className="w-4 h-4" /> Security
+          </button>
+          <button 
+            onClick={() => setActiveTab("training")}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${activeTab === 'training' ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-50 dark:text-zinc-900 dark:dark:text-zinc-900 dark:dark:dark:text-zinc-100' : 'text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 hover:bg-zinc-950 dark:hover:bg-zinc-50 dark:dark:hover:bg-zinc-50 dark:dark:dark:hover:bg-zinc-900 hover:text-zinc-200 dark:hover:text-zinc-700 dark:dark:hover:text-zinc-700 dark:dark:dark:hover:text-zinc-300'}`}
+          >
+            <Database className="w-4 h-4" /> Training Data
           </button>
         </aside>
 
@@ -168,6 +183,28 @@ export default function SettingsPage() {
                       </label>
                     ))}
                   </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "training" && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="bg-zinc-50/50 dark:bg-zinc-900/50 border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6">
+                  <h3 className="text-lg font-medium text-zinc-50 dark:text-zinc-900 dark:dark:text-zinc-900 dark:dark:dark:text-zinc-100 mb-4">Submitted Training Data</h3>
+                  {trainingData.length === 0 ? (
+                    <p className="text-sm text-zinc-500">No training data submitted yet.</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {trainingData.map((data, idx) => (
+                        <div key={idx} className="p-4 bg-white dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-800 rounded-xl">
+                          <p className="text-sm font-medium text-zinc-100 dark:text-zinc-800 mb-2">Ticket: {data.ticketId}</p>
+                          <p className="text-sm text-zinc-500 mb-2"><strong>AI Draft:</strong> {data.aiDraft}</p>
+                          <p className="text-sm text-zinc-500"><strong>Agent Correction:</strong> {data.agentCorrection}</p>
+                          <p className="text-xs text-zinc-400 mt-2">Submitted: {new Date(data.submittedAt).toLocaleString()}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
