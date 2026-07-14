@@ -56,8 +56,6 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-60 h-20 mb-6 bg-white rounded-xl shadow-[0_0_30px_rgba(37,99,235,0.3)] overflow-hidden">
             <img src="/logo.png" alt="Garuda VPN" className="w-full h-full object-contain scale-[2]" />
           </div>
-          <h1 className="text-3xl font-semibold text-zinc-950 dark:text-white tracking-tight mb-2">Garuda VPN</h1>
-          <p className="text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400">Agent Workspace Login</p>
         </motion.div>
 
         <motion.div 

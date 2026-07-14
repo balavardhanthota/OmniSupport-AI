@@ -13,6 +13,7 @@ import {
   MessageSquare
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import MOCK_HISTORY from "@/lib/data/mock-history.json";
 
 import { TicketVolumeChart } from "@/components/dashboard/TicketVolumeChart";
@@ -26,8 +27,13 @@ import { QueueStatus } from "@/components/dashboard/QueueStatus";
 import { PeakHoursHeatmap } from "@/components/dashboard/PeakHoursHeatmap";
 import { AIAnalytics } from "@/components/dashboard/AIAnalytics";
 import { TicketPriorityDistribution } from "@/components/dashboard/TicketPriorityDistribution";
+import { BillingAndPayments } from "@/components/dashboard/enterprise/BillingAndPayments";
+import { WorkforceManagement } from "@/components/dashboard/enterprise/WorkforceManagement";
 
 export function AgentDashboard() {
+  const searchParams = useSearchParams();
+  const tab = searchParams.get('tab') || 'dashboard';
+
   const [totalChats, setTotalChats] = useState(0);
   const [totalFlagged, setTotalFlagged] = useState(0);
 
@@ -49,9 +55,30 @@ export function AgentDashboard() {
     const flagged = allChats.filter(chat => chat.messages?.some((m: any) => m.flagged)).length;
     setTotalFlagged(flagged);
   }, []);
+
+  if (tab === 'payments') {
+    return (
+      <div className="flex-1 h-full overflow-y-auto bg-white dark:bg-zinc-950 p-4 md:p-8">
+        <div className="max-w-[1600px] mx-auto">
+          <BillingAndPayments />
+        </div>
+      </div>
+    );
+  }
+
+  if (tab === 'workforce') {
+    return (
+      <div className="flex-1 h-full overflow-y-auto bg-white dark:bg-zinc-950 p-4 md:p-8">
+        <div className="max-w-[1600px] mx-auto">
+          <WorkforceManagement />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 h-full overflow-y-auto bg-white dark:bg-zinc-950 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-[1600px] mx-auto space-y-6">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">

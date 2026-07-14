@@ -6,11 +6,86 @@ import { cn } from "@/lib/utils";
 import { Modal } from "@/components/ui/Modal";
 import { SlideOver } from "@/components/ui/SlideOver";
 import { Building2 } from "lucide-react";
+import { MOCK_TEAMS } from "@/lib/data/mock-enterprise";
 
 export function AgentManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedAgent, setSelectedAgent] = useState<any>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
+  
+  // New Agent Form State
+  const [newAgent, setNewAgent] = useState({
+    email: "",
+    name: "",
+    company: "Acme Corp",
+    password: "",
+    role: "AGENT",
+    team: "Billing Support",
+    permissions: {
+      "Dashboard": "read",
+      "Live Chats": "read",
+      "Live Chat History": "read",
+      "AI-Agent History": "read",
+      "Tickets": "read",
+      "Billing & Payments": "read",
+      "Documentations": "read",
+      "Workforce": "none"
+    } as Record<string, string>
+  });
+
+  const handlePermissionChange = (page: string, access: string) => {
+    setNewAgent(prev => ({
+      ...prev,
+      permissions: {
+        ...prev.permissions,
+        [page]: access
+      }
+    }));
+  };
+
+  const handleInvite = () => {
+    // Generate a new ID and random mock stats
+    const agentToSave = {
+      ...newAgent,
+      id: `agent-${Date.now()}`,
+      joinedDate: new Date().toISOString().split('T')[0],
+      totalTicketsToday: 0,
+      totalResolved: 0,
+      totalChatsToday: 0,
+      aiAcceptancePercentage: 100,
+      csatScore: 100,
+      onlineStatus: "OFFLINE",
+      currentStatus: "Offline",
+      phone: "+1 (555) 000-0000",
+      team: newAgent.team,
+    };
+
+    // Save to local storage
+    const existing = localStorage.getItem('custom_agents');
+    let customAgents = existing ? JSON.parse(existing) : [];
+    
+    if (editingAgentId) {
+      const idx = customAgents.findIndex((a: any) => a.id === editingAgentId);
+      if (idx !== -1) {
+        // Update existing custom agent
+        customAgents[idx] = { ...customAgents[idx], ...newAgent, permissions: newAgent.permissions };
+      } else {
+        // Overwriting a mock agent, add it to custom
+        agentToSave.id = editingAgentId;
+        customAgents.push(agentToSave);
+      }
+    } else {
+      customAgents.push(agentToSave);
+    }
+    
+    localStorage.setItem('custom_agents', JSON.stringify(customAgents));
+
+    setIsInviteOpen(false);
+    setEditingAgentId(null);
+    alert(editingAgentId ? "Agent updated!" : `Agent created! They can now log in using ${newAgent.email} and the password you set.`);
+    window.location.reload(); // Refresh to ensure it's picked up
+  };
 
   const filteredAgents = MOCK_AGENTS.filter(a => 
     a.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -39,7 +114,14 @@ export function AgentManagement() {
             <Filter className="w-4 h-4" /> Filters
           </button>
           <button 
-            onClick={() => setIsInviteOpen(true)}
+            onClick={() => {
+              setEditingAgentId(null);
+              setNewAgent({
+                email: "", name: "", company: "Acme Corp", password: "", role: "AGENT", team: "Billing Support",
+                permissions: { "Dashboard": "read", "Live Chats": "read", "Live Chat History": "read", "AI-Agent History": "read", "Tickets": "read", "Billing & Payments": "read", "Documentations": "read", "Workforce": "none" }
+              });
+              setIsInviteOpen(true);
+            }}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors shadow-lg shadow-blue-900/20"
           >
             + Invite Agent
@@ -54,7 +136,7 @@ export function AgentManagement() {
               <tr>
                 <th className="px-6 py-4">Agent Profile</th>
                 <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Company / Team</th>
+                <th className="px-6 py-4">Company / Role</th>
                 <th className="px-6 py-4">Tickets Today</th>
                 <th className="px-6 py-4">AI Acceptance</th>
                 <th className="px-6 py-4">CSAT</th>
@@ -62,12 +144,23 @@ export function AgentManagement() {
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/50">
-              {filteredAgents.map((agent) => (
-                <tr 
-                  key={agent.id} 
-                  className="hover:bg-zinc-800/30 transition-colors cursor-pointer"
-                  onClick={() => setSelectedAgent(agent)}
-                >
+              {(() => {
+                const storedStr = typeof window !== 'undefined' ? localStorage.getItem('custom_agents') : null;
+                const storedAgents = storedStr ? JSON.parse(storedStr) : [];
+                // Filter out MOCK_AGENTS that have been overridden in custom_agents
+                const overriddenIds = new Set(storedAgents.map((a: any) => a.id));
+                const filteredMocks = MOCK_AGENTS.filter(a => !overriddenIds.has(a.id));
+                const allAgents = [...storedAgents, ...filteredMocks];
+                const finalFiltered = allAgents.filter(a => 
+                  a.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                  a.email.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                return finalFiltered.map((agent) => (
+                  <tr 
+                    key={agent.id} 
+                    className="hover:bg-zinc-800/30 transition-colors cursor-pointer"
+                    onClick={() => setSelectedAgent(agent)}
+                  >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-blue-900/50 flex items-center justify-center border border-blue-500/20 shrink-0">
@@ -123,7 +216,8 @@ export function AgentManagement() {
                     </button>
                   </td>
                 </tr>
-              ))}
+                ));
+              })()}
             </tbody>
           </table>
         </div>
@@ -132,49 +226,100 @@ export function AgentManagement() {
       <Modal
         isOpen={isInviteOpen}
         onClose={() => setIsInviteOpen(false)}
-        title="Invite New Agent"
+        title={editingAgentId ? "Edit Agent Profile" : "Invite New Agent & Assign Permissions"}
       >
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-zinc-400 mb-1">Email Address</label>
-            <input type="email" className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="agent@company.com" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-zinc-400 mb-1">Full Name</label>
-            <input type="text" className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="John Doe" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-zinc-400 mb-1">Company (Tenant)</label>
-            <select className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 appearance-none">
-              <option>Acme Corp</option>
-              <option>Global Tech</option>
-              <option>Nexus Industries</option>
-              <option>Stark Solutions</option>
-              <option>Wayne Enterprises</option>
-            </select>
-          </div>
+        <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-zinc-400 mb-1">Initial Team</label>
-              <select className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 appearance-none">
-                <option>Billing Support</option>
-                <option>L2 Support</option>
-                <option>VIP Support</option>
-                <option>Inbound Sales</option>
-              </select>
+              <label className="block text-sm font-medium text-zinc-400 mb-1">Email Address</label>
+              <input type="email" value={newAgent.email} onChange={e => setNewAgent(p => ({...p, email: e.target.value}))} className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="agent@company.com" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-zinc-400 mb-1">Initial Role</label>
-              <select className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 appearance-none">
-                <option>Support Agent</option>
-                <option>Senior Agent</option>
-                <option>Team Lead</option>
+              <label className="block text-sm font-medium text-zinc-400 mb-1">Full Name</label>
+              <input type="text" value={newAgent.name} onChange={e => setNewAgent(p => ({...p, name: e.target.value}))} className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="John Doe" />
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-1">Password</label>
+              <input type="password" value={newAgent.password} onChange={e => setNewAgent(p => ({...p, password: e.target.value}))} className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="Enter temporary password" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-1">Role</label>
+              <select value={newAgent.role} onChange={e => setNewAgent(p => ({...p, role: e.target.value}))} className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 appearance-none">
+                <option value="AGENT">Agent</option>
+                <option value="ADMIN">Admin</option>
               </select>
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-zinc-400 mb-1">Team</label>
+              <select value={newAgent.team} onChange={e => setNewAgent(p => ({...p, team: e.target.value}))} className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500 appearance-none">
+                {MOCK_TEAMS.map((team) => (
+                  <option key={team.id} value={team.name}>{team.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-zinc-400 mb-3">Page-Wise Access Permissions</label>
+            <div className="border border-zinc-800 rounded-lg overflow-hidden bg-zinc-900/50">
+              <table className="w-full text-sm text-left text-zinc-300">
+                <thead className="text-xs uppercase bg-zinc-950/50 border-b border-zinc-800">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold text-zinc-500">Page / Module</th>
+                    <th className="px-4 py-3 font-semibold text-zinc-500 text-center">No Access</th>
+                    <th className="px-4 py-3 font-semibold text-zinc-500 text-center">Read Only</th>
+                    <th className="px-4 py-3 font-semibold text-zinc-500 text-center">Read & Write</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/50">
+                  {Object.keys(newAgent.permissions).map((page) => (
+                    <tr key={page} className="hover:bg-zinc-800/20 transition-colors">
+                      <td className="px-4 py-3 font-medium text-white">{page}</td>
+                      <td className="px-4 py-3 text-center">
+                        <input 
+                          type="radio" 
+                          name={`perm_${page}`} 
+                          checked={newAgent.permissions[page] === 'none'} 
+                          onChange={() => handlePermissionChange(page, 'none')}
+                          className="accent-red-500 w-4 h-4"
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <input 
+                          type="radio" 
+                          name={`perm_${page}`} 
+                          checked={newAgent.permissions[page] === 'read'} 
+                          onChange={() => handlePermissionChange(page, 'read')}
+                          className="accent-blue-500 w-4 h-4"
+                        />
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <input 
+                          type="radio" 
+                          name={`perm_${page}`} 
+                          checked={newAgent.permissions[page] === 'write'} 
+                          onChange={() => handlePermissionChange(page, 'write')}
+                          className="accent-emerald-500 w-4 h-4"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
           <div className="pt-4 flex justify-end gap-3 border-t border-zinc-800">
             <button onClick={() => setIsInviteOpen(false)} className="px-4 py-2 text-sm font-medium text-zinc-400 hover:text-white">Cancel</button>
-            <button onClick={() => setIsInviteOpen(false)} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg">Send Invite</button>
+            <button onClick={handleInvite} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg">
+              {editingAgentId ? "Save Changes" : "Save & Add Agent"}
+            </button>
           </div>
         </div>
       </Modal>
@@ -261,17 +406,51 @@ export function AgentManagement() {
                 <CheckCircle className="w-4 h-4 text-purple-500" /> Permissions
               </h4>
               <div className="flex flex-wrap gap-2">
-                {selectedAgent.permissions.map((p: string) => (
-                  <span key={p} className="px-2 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded text-xs">
-                    {p}
-                  </span>
-                ))}
+                {Array.isArray(selectedAgent.permissions) 
+                  ? selectedAgent.permissions.map((p: string) => (
+                      <span key={p} className="px-2 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded text-xs">
+                        {p} (Read/Write)
+                      </span>
+                    ))
+                  : Object.entries(selectedAgent.permissions || {}).map(([page, access]) => {
+                      if (access === 'none') return null;
+                      return (
+                        <span key={page} className="px-2 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 rounded text-xs">
+                          {page} ({access === 'write' ? 'Read & Write' : 'Read Only'})
+                        </span>
+                      );
+                    })
+                }
               </div>
             </div>
 
             {/* Action Buttons */}
             <div className="pt-4 flex gap-3">
-              <button className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors">
+              <button 
+                onClick={() => {
+                  setEditingAgentId(selectedAgent.id);
+                  setNewAgent({
+                    email: selectedAgent.email,
+                    name: selectedAgent.name,
+                    company: selectedAgent.company,
+                    password: selectedAgent.password || "",
+                    role: selectedAgent.role,
+                    team: selectedAgent.team || "Billing Support",
+                    permissions: Array.isArray(selectedAgent.permissions) 
+                      ? selectedAgent.permissions.reduce((acc: any, curr: string) => ({...acc, [curr]: 'write'}), {
+                          "Dashboard": "none", "Live Chats": "none", "Live Chat History": "none", 
+                          "AI-Agent History": "none", "Tickets": "none", "Billing & Payments": "none", "Documentations": "none", "Workforce": "none"
+                        })
+                      : (selectedAgent.permissions || {
+                          "Dashboard": "none", "Live Chats": "none", "Live Chat History": "none", 
+                          "AI-Agent History": "none", "Tickets": "none", "Billing & Payments": "none", "Documentations": "none", "Workforce": "none"
+                        })
+                  });
+                  setIsInviteOpen(true);
+                  setSelectedAgent(null);
+                }}
+                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors"
+              >
                 Edit Profile
               </button>
               <button className="flex-1 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium rounded-lg transition-colors border border-zinc-700">

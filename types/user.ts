@@ -5,6 +5,7 @@ export interface User {
   avatar?: string;
   role: 'AGENT' | 'ADMIN' | 'SUPERADMIN';
   status: 'ONLINE' | 'AWAY' | 'OFFLINE';
+  permissions?: Record<string, 'read' | 'write'>;
 }
 
 export interface Customer {

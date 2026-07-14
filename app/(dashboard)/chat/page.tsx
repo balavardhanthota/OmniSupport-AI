@@ -13,6 +13,7 @@ import {
 import { UserProfilePanel } from "@/components/user/UserProfilePanel";
 import { CHAT_SUGGESTIONS } from "@/lib/constants/chat-suggestions";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/authStore";
 
 const INITIAL_QUEUED_CHATS = [
   { id: "q1", name: "Suresh Kumar", time: "1m", issue: "Unable to connect from Dubai", email: "suresh@example.com", plan: "Premium Plan" },
@@ -144,6 +145,9 @@ export default function ChatPage() {
   const [queuedChats, setQueuedChats] = useState(INITIAL_QUEUED_CHATS);
   const [botChats, setBotChats] = useState(INITIAL_BOT_CHATS);
   const [historyChats, setHistoryChats] = useState(HISTORY_CHATS);
+  
+  const user = useAuthStore((state) => state.user);
+  const canWrite = user?.role === 'SUPERADMIN' || user?.permissions?.['Live Chats'] === 'write';
   
   const [showEndChatConfirm, setShowEndChatConfirm] = useState(false);
   const [isBotTyping, setIsBotTyping] = useState(false);
@@ -742,7 +746,16 @@ export default function ChatPage() {
 
             {/* Message Composer */}
             {!isHistory ? (
-            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white dark:from-zinc-950 via-white dark:via-zinc-950 to-transparent pt-10">
+              !canWrite ? (
+                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white dark:from-zinc-950 via-white dark:via-zinc-950 to-transparent pt-10">
+                  <div className="bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 text-center">
+                    <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 flex items-center justify-center gap-2">
+                      <Shield className="w-4 h-4" /> You have read-only access to this conversation.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-white dark:from-zinc-950 via-white dark:via-zinc-950 to-transparent pt-10">
               <div className="flex items-center justify-between mb-2 px-2">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-500 dark:dark:text-zinc-500 dark:dark:dark:text-zinc-500 uppercase tracking-wider">Reply via:</span>
@@ -944,6 +957,7 @@ export default function ChatPage() {
                 Press <kbd className="font-sans px-1 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">⌘</kbd> + <kbd className="font-sans px-1 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Enter</kbd> to send, or <kbd className="font-sans px-1 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">Tab</kbd> to autocomplete.
               </div>
             </div>
+              )
             ) : (
               <div className="absolute bottom-0 left-0 right-0 p-4 flex items-center justify-center bg-gradient-to-t from-white dark:from-zinc-950 via-white dark:via-zinc-950 to-transparent pt-10 pb-6 pointer-events-none">
                 <span className="px-4 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 text-sm text-zinc-300 dark:text-zinc-600 dark:dark:text-zinc-600 dark:dark:dark:text-zinc-400 shadow-xl pointer-events-auto">
