@@ -6,6 +6,23 @@ class AuthService {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
         if (
+          email === 'superadmin@vpn.com' || email === 'admin@agent.com' || email === 'admin@agent.com-email'
+        ) {
+          if (password === 'Superadmin@1234' || password === 'Admin@1234') {
+            resolve({
+              user: {
+                id: 'super-admin-1',
+                name: 'System Admin',
+                email: 'superadmin@vpn.com',
+                role: 'SUPERADMIN',
+                status: 'ONLINE',
+              },
+              token: 'mock-jwt-superadmin-token',
+            });
+          } else {
+            reject(new Error('Invalid credentials'));
+          }
+        } else if (
           (email.includes('agent') && password) || 
           (email === 'balavardhan.thoat@gmail.com' && password === 'Balu@13644') ||
           (email === 'demo2121@gmail.com' && password === 'Me@1234')

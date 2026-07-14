@@ -28,7 +28,12 @@ export default function LoginPage() {
       const { user, token } = await authService.login(email, password);
       login(user, token);
       toast.success("Successfully logged in!");
-      router.push("/chat");
+      
+      if (user.role === 'SUPERADMIN') {
+        router.push("/dashboard");
+      } else {
+        router.push("/chat");
+      }
     } catch (error) {
       toast.error("Invalid credentials. Please try again.");
     } finally {
