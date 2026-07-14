@@ -26,6 +26,7 @@ import {
   FileText,
   Lock,
   ServerCrash,
+  CreditCard,
   LogOut,
   Briefcase
 } from "lucide-react";
@@ -41,6 +42,8 @@ const AGENT_NAV_ITEMS = [
   { icon: Clock, label: "Live Chat History", href: "/history/live-chat" },
   { icon: ShieldCheck, label: "AI-Agent History", href: "/history/ai-agent" },
   { icon: Ticket, label: "Tickets", href: "/tickets" },
+  { icon: CreditCard, label: "Billing & Payments", href: "/dashboard?tab=payments" },
+  { icon: Briefcase, label: "Workforce", href: "/dashboard?tab=workforce" },
   { icon: BookOpen, label: "Documentations", href: "/documentations" },
 ];
 
@@ -51,6 +54,7 @@ const SUPERADMIN_NAV_ITEMS = [
   { icon: Briefcase, label: "Workforce", href: "/dashboard?tab=workforce" },
   { icon: Star, label: "Companies", href: "/dashboard?tab=companies" },
   { icon: Ticket, label: "Tickets", href: "/dashboard?tab=tickets" },
+  { icon: CreditCard, label: "Billing & Payments", href: "/dashboard?tab=payments" },
   { icon: BarChart2, label: "Analytics", href: "/dashboard?tab=analytics" },
   { icon: FileText, label: "Audit & Reports", href: "/dashboard?tab=reports" },
   { icon: ServerCrash, label: "System Health", href: "/dashboard?tab=health" },
@@ -77,7 +81,17 @@ export function Sidebar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const activeNavItems = user?.role === 'SUPERADMIN' ? SUPERADMIN_NAV_ITEMS : AGENT_NAV_ITEMS;
+  
+  // Filter agent items based on permissions if present
+  let activeNavItems = user?.role === 'SUPERADMIN' ? SUPERADMIN_NAV_ITEMS : AGENT_NAV_ITEMS;
+  
+  if (user?.role !== 'SUPERADMIN' && user?.permissions) {
+    activeNavItems = AGENT_NAV_ITEMS.filter(item => {
+      const access = user.permissions?.[item.label];
+      // If access is 'none' or explicitly missing in a restricted setup, hide it
+      return access !== 'none';
+    });
+  }
 
   const handleLogout = () => {
     logout();

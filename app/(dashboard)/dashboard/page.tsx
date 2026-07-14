@@ -16,5 +16,9 @@ export default function DashboardRouter() {
     );
   }
 
-  return <AgentDashboard />;
+  return (
+    <Suspense fallback={<div className="p-8 text-zinc-400">Loading Agent Operations...</div>}>
+      <AgentDashboard />
+    </Suspense>
+  );
 }
