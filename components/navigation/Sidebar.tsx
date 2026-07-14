@@ -85,25 +85,21 @@ export function Sidebar() {
   };
 
   return (
-    <motion.aside 
-      initial={{ width: 280 }}
-      animate={{ width: isExpanded ? 280 : 80 }}
+    <motion.aside
+      initial={{ width: 300 }}
+      animate={{ width: isExpanded ? 300 : 80 }}
       className="flex flex-col h-full bg-zinc-50/50 dark:bg-zinc-900/50 backdrop-blur-xl border-r border-zinc-100/50 dark:border-zinc-800/50 overflow-hidden relative z-20"
     >
       {/* Header / Logo */}
       <div className="h-16 flex items-center px-4 border-b border-zinc-100/50 dark:border-zinc-800/50 shrink-0 gap-3 relative">
         {isExpanded ? (
           <>
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600/20 text-blue-500 shrink-0 shadow-[0_0_15px_rgba(37,99,235,0.2)]">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
             <motion.div 
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
-              className="flex-1 min-w-0"
+              className="flex items-center justify-center h-10 bg-white rounded w-36 overflow-hidden"
             >
-              <h1 className="font-semibold text-zinc-950 dark:text-white truncate tracking-wide">Garuda VPN</h1>
-              <p className="text-xs text-zinc-500 truncate">{user?.role === 'SUPERADMIN' ? 'Enterprise Ops' : 'Agent Dashboard'}</p>
+              <img src="/logo.png" alt="Garuda VPN" className="w-full h-full object-contain scale-[2]" />
             </motion.div>
             <div className="ml-auto flex items-center gap-1">
               <button 

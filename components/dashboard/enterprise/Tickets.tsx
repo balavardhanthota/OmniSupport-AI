@@ -5,14 +5,15 @@ import { Modal } from "@/components/ui/Modal";
 import { SlideOver } from "@/components/ui/SlideOver";
 
 const MOCK_TICKETS = [
-  { id: "#T-5092", title: "API Gateway Timeout", customer: "Acme Corp", priority: "High", status: "Open", assignee: "Sarah Jenkins", time: "12m ago" },
-  { id: "#T-5091", title: "Cannot access dashboard", customer: "Wayne Ent.", priority: "Medium", status: "In Progress", assignee: "Alex Johnson", time: "1h ago" },
-  { id: "#T-5090", title: "Billing cycle error", customer: "Global Tech", priority: "Critical", status: "Escalated", assignee: "Unassigned", time: "2h ago" },
-  { id: "#T-5089", title: "Feature request: Dark Mode", customer: "Stark Solutions", priority: "Low", status: "Resolved", assignee: "Mike Chen", time: "1d ago" },
-  { id: "#T-5088", title: "SSO Login Failure", customer: "Nexus Ind.", priority: "High", status: "Open", assignee: "Unassigned", time: "5m ago" },
+  { id: "#T-5092", title: "Billing Cycle Error", region: "Russia (Moscow)", customer: "Acme Corp", priority: "Critical", status: "Escalated", assignee: "Unassigned", time: "2h ago" },
+  { id: "#T-5091", title: "API Gateway Timeout", region: "India (Mumbai)", customer: "Global Tech", priority: "High", status: "Open", assignee: "Sarah Jenkins", time: "12m ago" },
+  { id: "#T-5090", title: "SSO Timeout", region: "Australia (Sydney)", customer: "Nexus Ind.", priority: "Medium", status: "In Progress", assignee: "Alex Johnson", time: "1h ago" },
+  { id: "#T-5089", title: "App Crash", region: "Africa (Cape Town)", customer: "Wayne Ent.", priority: "Low", status: "Open", assignee: "Mike Chen", time: "5m ago" },
+  { id: "#T-5088", title: "Mac Client Bug", region: "New Zealand (Auckland)", customer: "Stark Solutions", priority: "Medium", status: "Resolved", assignee: "Unassigned", time: "1d ago" },
 ];
 
-export function Tickets() {
+export function Tickets({ variant = 'full' }: { variant?: 'full' | 'widget' }) {
+  const isWidget = variant === 'widget';
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<typeof MOCK_TICKETS[0] | null>(null);
@@ -26,60 +27,64 @@ export function Tickets() {
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Ticket className="w-6 h-6 text-blue-500" /> Ticket Management
+          <h2 id={isWidget ? "top-repeated-tickets" : undefined} className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            <Ticket className="w-6 h-6 text-blue-500" /> {isWidget ? "Top Repeated Tickets" : "Ticket Management"}
           </h2>
-          <p className="text-zinc-400 mt-1 text-sm">Global support queue and escalation tracking.</p>
+          <p className="text-zinc-400 mt-1 text-sm">
+            {isWidget ? "Most frequent regional issues and escalation tracking." : "View, assign, and manage customer support tickets."}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-            <input 
-              type="text" 
-              placeholder="Search tickets..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            />
+        {!isWidget && (
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+              <input 
+                type="text" 
+                placeholder="Search tickets..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 pr-4 py-2 bg-zinc-900 border border-zinc-800 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              />
+            </div>
+            <button className="flex items-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-sm text-white transition-colors">
+              <Filter className="w-4 h-4" /> Filters
+            </button>
+            <button 
+              onClick={() => setIsCreateOpen(true)}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              Create Ticket
+            </button>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-sm text-white transition-colors">
-            <Filter className="w-4 h-4" /> Filters
-          </button>
-          <button 
-            onClick={() => setIsCreateOpen(true)}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors"
-          >
-            Create Ticket
-          </button>
-        </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-red-500">
-          <p className="text-sm text-zinc-400 mb-1">Escalated</p>
-          <h4 className="text-3xl font-bold text-white">12</h4>
+      {!isWidget && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-red-500">
+            <p className="text-sm text-zinc-400 mb-1">Escalated</p>
+            <h4 className="text-3xl font-bold text-white">12</h4>
+          </div>
+          <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-blue-500">
+            <p className="text-sm text-zinc-400 mb-1">Open</p>
+            <h4 className="text-3xl font-bold text-white">84</h4>
+          </div>
+          <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-amber-500">
+            <p className="text-sm text-zinc-400 mb-1">In Progress</p>
+            <h4 className="text-3xl font-bold text-white">45</h4>
+          </div>
+          <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-emerald-500">
+            <p className="text-sm text-zinc-400 mb-1">Resolved (Today)</p>
+            <h4 className="text-3xl font-bold text-white">312</h4>
+          </div>
         </div>
-        <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-blue-500">
-          <p className="text-sm text-zinc-400 mb-1">Open</p>
-          <h4 className="text-3xl font-bold text-white">84</h4>
-        </div>
-        <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-amber-500">
-          <p className="text-sm text-zinc-400 mb-1">In Progress</p>
-          <h4 className="text-3xl font-bold text-white">45</h4>
-        </div>
-        <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-5 border-t-2 border-t-emerald-500">
-          <p className="text-sm text-zinc-400 mb-1">Resolved (Today)</p>
-          <h4 className="text-3xl font-bold text-white">312</h4>
-        </div>
-      </div>
-
-      <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl overflow-hidden">
+      )}      <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-zinc-400">
             <thead className="bg-zinc-950/50 border-b border-zinc-800/80 text-xs uppercase font-semibold text-zinc-500">
               <tr>
                 <th className="px-6 py-4">Ticket</th>
-                <th className="px-6 py-4">Company</th>
+                <th className="px-6 py-4">Region / Company</th>
                 <th className="px-6 py-4">Priority</th>
                 <th className="px-6 py-4">Status</th>
                 <th className="px-6 py-4">Assignee</th>
@@ -97,8 +102,9 @@ export function Tickets() {
                     <p className="text-white font-medium mb-1">{ticket.title}</p>
                     <span className="text-xs font-mono text-zinc-500">{ticket.id}</span>
                   </td>
-                  <td className="px-6 py-4 text-zinc-300">
-                    {ticket.customer}
+                  <td className="px-6 py-4">
+                    <p className="text-zinc-300 font-medium mb-1">{ticket.region}</p>
+                    <span className="text-xs text-zinc-500">{ticket.customer}</span>
                   </td>
                   <td className="px-6 py-4">
                     <span className={cn("px-2 py-1 rounded text-[10px] uppercase font-bold tracking-wider border", 
@@ -121,7 +127,15 @@ export function Tickets() {
                   </td>
                   <td className="px-6 py-4">
                     {ticket.assignee === 'Unassigned' ? (
-                      <span className="text-zinc-500 italic text-xs">Unassigned</span>
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <select className="bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-blue-500 cursor-pointer">
+                          <option value="">Assign Agent...</option>
+                          <option value="Sarah Jenkins">Sarah Jenkins</option>
+                          <option value="Alex Johnson">Alex Johnson</option>
+                          <option value="Mike Chen">Mike Chen</option>
+                          <option value="David Kim">David Kim</option>
+                        </select>
+                      </div>
                     ) : (
                       <div className="flex items-center gap-2">
                         <div className="w-6 h-6 rounded-full bg-blue-900/50 flex items-center justify-center border border-blue-500/20 text-[10px] text-blue-400">
@@ -213,7 +227,7 @@ export function Tickets() {
                     {selectedTicket.priority} Priority
                   </span>
                   <span className="flex items-center gap-1.5 text-zinc-400">
-                    <Building className="w-4 h-4" /> {selectedTicket.customer}
+                    <Building className="w-4 h-4" /> {selectedTicket.region} - {selectedTicket.customer}
                   </span>
                   <span className="flex items-center gap-1.5 text-zinc-400">
                     <Clock className="w-4 h-4" /> Opened {selectedTicket.time}
@@ -236,7 +250,13 @@ export function Tickets() {
                 <div className="p-4 bg-zinc-900 border border-zinc-800 rounded-xl">
                   <p className="text-xs text-zinc-500 mb-2">Assignee</p>
                   {selectedTicket.assignee === 'Unassigned' ? (
-                    <span className="text-zinc-400 italic">Unassigned</span>
+                    <select className="bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-sm text-zinc-300 focus:outline-none focus:border-blue-500 w-full cursor-pointer">
+                      <option value="">Assign Agent...</option>
+                      <option value="Sarah Jenkins">Sarah Jenkins</option>
+                      <option value="Alex Johnson">Alex Johnson</option>
+                      <option value="Mike Chen">Mike Chen</option>
+                      <option value="David Kim">David Kim</option>
+                    </select>
                   ) : (
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-blue-900/50 flex items-center justify-center border border-blue-500/20 text-sm font-medium text-blue-400">

@@ -1,9 +1,33 @@
-import { motion } from "framer-motion";
-import { Server, Zap, Database, Globe, Mail, MessageCircle, Phone, FileCode, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Server, Zap, Database, Globe, Mail, MessageCircle, Phone, FileCode, CheckCircle2, AlertTriangle, XCircle, Loader2 } from "lucide-react";
 import { MOCK_SYSTEM_HEALTH } from "@/lib/data/mock-enterprise";
 import { cn } from "@/lib/utils";
 
 export function SystemSettings() {
+  const [loadingService, setLoadingService] = useState<string | null>(null);
+  const [loadingApp, setLoadingApp] = useState<string | null>(null);
+
+  const handleManageService = (serviceName: string) => {
+    setLoadingService(serviceName);
+    setTimeout(() => {
+      setLoadingService(null);
+      alert(`Management dashboard for ${serviceName} opened in new window.`);
+    }, 1000);
+  };
+
+  const handleConfigureApp = (appName: string, status: string) => {
+    setLoadingApp(appName);
+    setTimeout(() => {
+      setLoadingApp(null);
+      if (status === 'Connected') {
+        alert(`Configuration settings for ${appName} saved successfully.`);
+      } else {
+        alert(`Successfully connected to ${appName}.`);
+      }
+    }, 1500);
+  };
+
   const integrations = [
     { name: "Slack", status: "Connected", icon: MessageCircle, color: "text-purple-500", bg: "bg-purple-500/10 border-purple-500/20" },
     { name: "Microsoft Teams", status: "Connected", icon: UsersIcon, color: "text-blue-500", bg: "bg-blue-500/10 border-blue-500/20" },
@@ -65,6 +89,17 @@ export function SystemSettings() {
                   )}>
                     {service.status}
                   </div>
+                  <button 
+                    onClick={() => handleManageService(service.service)}
+                    disabled={loadingService === service.service}
+                    className="text-xs text-blue-400 hover:text-blue-300 font-medium transition-colors hidden sm:flex items-center gap-1 w-16 justify-end"
+                  >
+                    {loadingService === service.service ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      "Manage"
+                    )}
+                  </button>
                 </div>
               </div>
             ))}
@@ -82,7 +117,9 @@ export function SystemSettings() {
             <h3 className="text-lg font-semibold text-white flex items-center gap-2">
               <Globe className="w-5 h-5 text-purple-500" /> Connected Apps
             </h3>
-            <button className="text-sm text-blue-400 hover:text-blue-300">Add Integration</button>
+            <button className="px-3 py-1.5 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 text-sm font-medium rounded-lg transition-colors border border-blue-500/20">
+              + Add Integration
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -100,12 +137,28 @@ export function SystemSettings() {
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                   )}
                 </div>
-                <div>
-                  <h4 className="font-medium text-zinc-200 group-hover:text-white transition-colors">{app.name}</h4>
-                  <p className={cn("text-xs mt-0.5", 
-                    app.status === 'Connected' ? 'text-emerald-500/70' : 
-                    app.status === 'Disconnected' ? 'text-zinc-600' : 'text-amber-500/70'
-                  )}>{app.status}</p>
+                <div className="flex items-end justify-between mt-2">
+                  <div>
+                    <h4 className="font-medium text-zinc-200 group-hover:text-white transition-colors">{app.name}</h4>
+                    <p className={cn("text-xs mt-0.5", 
+                      app.status === 'Connected' ? 'text-emerald-500/70' : 
+                      app.status === 'Disconnected' ? 'text-zinc-600' : 'text-amber-500/70'
+                    )}>{app.status}</p>
+                  </div>
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleConfigureApp(app.name, app.status);
+                    }}
+                    disabled={loadingApp === app.name}
+                    className="text-xs text-zinc-400 hover:text-blue-400 transition-colors opacity-0 group-hover:opacity-100 flex items-center gap-1"
+                  >
+                    {loadingApp === app.name ? (
+                      <><Loader2 className="w-3 h-3 animate-spin" /> Loading</>
+                    ) : (
+                      app.status === 'Connected' ? 'Configure' : 'Connect'
+                    )}
+                  </button>
                 </div>
               </div>
             ))}

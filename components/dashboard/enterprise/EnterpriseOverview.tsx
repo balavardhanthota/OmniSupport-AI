@@ -3,7 +3,17 @@ import { Users, Ticket, Clock, CheckCircle2, AlertTriangle, MessageSquare, Shiel
 import { MOCK_COMPANIES, MOCK_AGENTS, MOCK_QUEUES } from "@/lib/data/mock-enterprise";
 import Link from "next/link";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-
+import { TicketVolumeChart } from "@/components/dashboard/TicketVolumeChart";
+import { SLAPerformanceChart } from "@/components/dashboard/SLAPerformanceChart";
+import { TicketCategoriesChart } from "@/components/dashboard/TicketCategoriesChart";
+import { AgentPerformanceChart } from "@/components/dashboard/AgentPerformanceChart";
+import { CSATTrendChart } from "@/components/dashboard/CSATTrendChart";
+import { LiveActivityFeed } from "@/components/dashboard/LiveActivityFeed";
+import { VPNHealthMap } from "@/components/dashboard/VPNHealthMap";
+import { QueueStatus } from "@/components/dashboard/QueueStatus";
+import { PeakHoursHeatmap } from "@/components/dashboard/PeakHoursHeatmap";
+import { AIAnalytics } from "@/components/dashboard/AIAnalytics";
+import { TicketPriorityDistribution } from "@/components/dashboard/TicketPriorityDistribution";
 export function EnterpriseOverview() {
   const totalCompanies = MOCK_COMPANIES.length;
   const totalAgents = MOCK_AGENTS.length;
@@ -130,42 +140,61 @@ export function EnterpriseOverview() {
         </div>
       </motion.div>
 
-      {/* Breakdown */}
+      {/* Operations Command Center Grid */}
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+        className="grid grid-cols-12 gap-6"
       >
-        {/* Charts */}
-        <div className="lg:col-span-2 h-96 bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-6 flex flex-col">
-          <h3 className="text-sm font-semibold text-zinc-300 mb-6">Global Ticket Volume & SLA Trend</h3>
-          <div className="flex-1 min-h-0 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={aggregatedHistory} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                <XAxis dataKey="month" stroke="#71717a" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis yAxisId="left" stroke="#71717a" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis yAxisId="right" orientation="right" stroke="#71717a" fontSize={12} tickLine={false} axisLine={false} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '0.5rem', color: '#fff' }}
-                  itemStyle={{ color: '#e4e4e7' }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-                <Line yAxisId="left" type="monotone" name="Ticket Volume" dataKey="volume" stroke="#3b82f6" strokeWidth={2} dot={{ r: 4, fill: '#18181b', strokeWidth: 2 }} activeDot={{ r: 6 }} />
-                <Line yAxisId="right" type="monotone" name="Avg SLA %" dataKey="sla" stroke="#10b981" strokeWidth={2} dot={{ r: 4, fill: '#18181b', strokeWidth: 2 }} activeDot={{ r: 6 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+        {/* Row 1: Area Chart & Activity */}
+        <div className="col-span-12 lg:col-span-8 group relative">
+          <Link href="?tab=tickets" className="absolute top-4 right-4 text-xs font-medium text-blue-400 hover:text-blue-300 z-10 hidden group-hover:block transition-all">View All Tickets →</Link>
+          <TicketVolumeChart />
         </div>
-        <div className="h-96 bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-6 flex flex-col">
-          <h3 className="text-sm font-semibold text-zinc-300 mb-4">Urgent Alerts</h3>
-          <div className="flex-1 space-y-3 overflow-y-auto pr-2 scrollbar-hide">
-            <AlertItem title="Technical Queue Overflow" time="2 mins ago" type="critical" />
-            <AlertItem title="API Gateway Latency Spike" time="15 mins ago" type="warning" />
-            <AlertItem title="Agent 'David Kim' Logged Out" time="1 hour ago" type="info" />
-          </div>
+        <div className="col-span-12 lg:col-span-4 group relative">
+          <Link href="?tab=live-ops" className="absolute top-4 right-4 text-xs font-medium text-blue-400 hover:text-blue-300 z-10 hidden group-hover:block transition-all">View Live Ops →</Link>
+          <LiveActivityFeed />
         </div>
+
+        {/* Row 2: Map & Donut */}
+        <div className="col-span-12 lg:col-span-6 group relative">
+          <VPNHealthMap />
+        </div>
+        <div className="col-span-12 lg:col-span-6 group relative">
+          <TicketCategoriesChart />
+        </div>
+
+        {/* Row 3: Agent & AI */}
+        <div className="col-span-12 lg:col-span-6 group relative">
+          <Link href="?tab=workforce" className="absolute top-4 right-4 text-xs font-medium text-emerald-400 hover:text-emerald-300 z-10 hidden group-hover:block transition-all">Manage Agents →</Link>
+          <AgentPerformanceChart />
+        </div>
+        <div className="col-span-12 lg:col-span-6 group relative">
+          <Link href="?tab=analytics" className="absolute top-4 right-4 text-xs font-medium text-purple-400 hover:text-purple-300 z-10 hidden group-hover:block transition-all">View AI Analytics →</Link>
+          <AIAnalytics />
+        </div>
+
+        {/* Row 4: Queue, CSAT, SLA */}
+        <div className="col-span-12 lg:col-span-4 group relative">
+          <QueueStatus />
+        </div>
+        <div className="col-span-12 lg:col-span-4 group relative">
+          <Link href="?tab=analytics" className="absolute top-4 right-4 text-xs font-medium text-yellow-400 hover:text-yellow-300 z-10 hidden group-hover:block transition-all">View CSAT →</Link>
+          <CSATTrendChart />
+        </div>
+        <div className="col-span-12 lg:col-span-4 group relative">
+          <SLAPerformanceChart />
+        </div>
+
+        {/* Row 5: Priority & Peak Hours */}
+        <div className="col-span-12 lg:col-span-6 group relative">
+          <TicketPriorityDistribution />
+        </div>
+        <div className="col-span-12 lg:col-span-6 group relative">
+          <PeakHoursHeatmap />
+        </div>
+
       </motion.div>
     </div>
   );

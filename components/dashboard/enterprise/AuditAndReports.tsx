@@ -1,10 +1,28 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Search, Download, Calendar as CalendarIcon, FileText, User, ShieldAlert, CheckCircle2, Clock, Building2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, Download, Calendar as CalendarIcon, FileText, User, ShieldAlert, CheckCircle2, Clock, Building2, X } from "lucide-react";
 import { MOCK_AUDIT_LOGS } from "@/lib/data/mock-enterprise";
 
 export function AuditAndReports() {
   const [activeTab, setActiveTab] = useState<'audit' | 'reports'>('audit');
+  const [selectedLog, setSelectedLog] = useState<any>(null);
+
+  const handleDownloadCSV = (reportName: string) => {
+    // Generate a mock CSV based on the report name
+    const headers = ["ID", "Timestamp", "User", "Company", "Action", "Details"];
+    const rows = MOCK_AUDIT_LOGS.map(log => 
+      [log.id, log.timestamp, log.user, log.company, log.action, `"${log.details}"`].join(",")
+    );
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${reportName.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="space-y-6">
@@ -57,6 +75,7 @@ export function AuditAndReports() {
                   <th className="px-6 py-4">Company</th>
                   <th className="px-6 py-4">Action</th>
                   <th className="px-6 py-4">Details</th>
+                  <th className="px-6 py-4 text-right">Options</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/50">
@@ -86,6 +105,14 @@ export function AuditAndReports() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-zinc-300">{log.details}</td>
+                    <td className="px-6 py-4 text-right">
+                      <button 
+                        onClick={() => setSelectedLog(log)}
+                        className="text-xs text-blue-400 hover:text-blue-300 font-medium transition-colors"
+                      >
+                        View Details
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -104,6 +131,7 @@ export function AuditAndReports() {
             icon={CalendarIcon} 
             color="text-blue-500" 
             bg="bg-blue-500/10 border-blue-500/20" 
+            onDownload={() => handleDownloadCSV("Daily_Operations_Summary")}
           />
           <ReportCard 
             title="Weekly AI Performance" 
@@ -111,6 +139,7 @@ export function AuditAndReports() {
             icon={BrainIcon} 
             color="text-purple-500" 
             bg="bg-purple-500/10 border-purple-500/20" 
+            onDownload={() => handleDownloadCSV("Weekly_AI_Performance")}
           />
           <ReportCard 
             title="Monthly SLA Compliance" 
@@ -118,6 +147,7 @@ export function AuditAndReports() {
             icon={ShieldAlert} 
             color="text-emerald-500" 
             bg="bg-emerald-500/10 border-emerald-500/20" 
+            onDownload={() => handleDownloadCSV("Monthly_SLA_Compliance")}
           />
           <ReportCard 
             title="Agent Attendance Log" 
@@ -125,6 +155,7 @@ export function AuditAndReports() {
             icon={Clock} 
             color="text-amber-500" 
             bg="bg-amber-500/10 border-amber-500/20" 
+            onDownload={() => handleDownloadCSV("Agent_Attendance_Log")}
           />
           <ReportCard 
             title="CSAT & Feedback" 
@@ -132,14 +163,88 @@ export function AuditAndReports() {
             icon={CheckCircle2} 
             color="text-pink-500" 
             bg="bg-pink-500/10 border-pink-500/20" 
+            onDownload={() => handleDownloadCSV("CSAT_And_Feedback")}
           />
         </motion.div>
       )}
+
+      {/* View Details Modal */}
+      <AnimatePresence>
+        {selectedLog && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setSelectedLog(null)}
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center justify-between p-6 border-b border-zinc-800/80 bg-zinc-950/50">
+                <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-blue-500" /> Audit Log Details
+                </h3>
+                <button 
+                  onClick={() => setSelectedLog(null)}
+                  className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="p-6 space-y-4">
+                <div>
+                  <p className="text-xs text-zinc-500 mb-1">Log ID</p>
+                  <p className="text-sm text-white font-mono">{selectedLog.id}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-xs text-zinc-500 mb-1">Timestamp</p>
+                    <p className="text-sm text-white">{new Date(selectedLog.timestamp).toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500 mb-1">User / System</p>
+                    <p className="text-sm text-white">{selectedLog.user}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500 mb-1">Company</p>
+                    <p className="text-sm text-white">{selectedLog.company}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-zinc-500 mb-1">Action Type</p>
+                    <span className="inline-flex items-center px-2 py-1 rounded-md bg-zinc-800 text-zinc-300 text-xs font-medium">
+                      {selectedLog.action}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs text-zinc-500 mb-1">Detailed Description</p>
+                  <div className="p-4 bg-zinc-950/50 rounded-xl border border-zinc-800/50">
+                    <p className="text-sm text-zinc-300">{selectedLog.details}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6 border-t border-zinc-800/80 bg-zinc-950/50 flex justify-end">
+                <button 
+                  onClick={() => setSelectedLog(null)}
+                  className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium rounded-lg transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-function ReportCard({ title, desc, icon: Icon, color, bg }: any) {
+function ReportCard({ title, desc, icon: Icon, color, bg, onDownload }: any) {
   return (
     <div className="bg-zinc-900/80 backdrop-blur-xl border border-zinc-800/80 rounded-2xl p-6 flex flex-col">
       <div className="flex items-start justify-between mb-4">
@@ -149,7 +254,10 @@ function ReportCard({ title, desc, icon: Icon, color, bg }: any) {
       </div>
       <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
       <p className="text-sm text-zinc-400 mb-6 flex-1">{desc}</p>
-      <button className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 text-sm font-medium rounded-lg transition-colors border border-blue-500/20">
+      <button 
+        onClick={onDownload}
+        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 text-sm font-medium rounded-lg transition-colors border border-blue-500/20"
+      >
         <Download className="w-4 h-4" /> Generate CSV
       </button>
     </div>
